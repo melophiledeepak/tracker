@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tablet Watcher Reports</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #e2e8f0; max-width: 900px; margin: 2rem auto; padding: 0 1rem; }
+    h1 { margin-bottom: 0.25rem; }
+    .sub { color: #94a3b8; margin-bottom: 1.5rem; }
+    .run { background: #1e293b; border-radius: 10px; padding: 1rem 1.25rem; margin-bottom: 1rem; border-left: 4px solid #38bdf8; }
+    .run.has-match { border-left-color: #22c55e; }
+    .run.has-error { border-left-color: #ef4444; }
+    .meta { display: flex; justify-content: space-between; font-size: 0.9rem; color: #94a3b8; margin-bottom: 0.5rem; }
+    .badge { background: #334155; padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; text-transform: uppercase; }
+    a { color: #38bdf8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ul { margin: 0.5rem 0 0; padding-left: 1.25rem; }
+    .err { color: #fca5a5; font-size: 0.85rem; margin-top: 0.5rem; }
+  </style>
+</head>
+<body>
+  <h1>Bengaluru Tablet Watcher</h1>
+  <p class="sub">Tracking Lenovo Legion Y700 Wuji AI 5G &amp; Huawei MatePad Mini 5G</p>
+  <div id="reports">Loading reports...</div>
+
+  <script>
+    fetch('reports.json?t=' + Date.now())
+      .then(r => r.json())
+      .then(data => {
+        const container = document.getElementById('reports');
+        if (!data.runs || data.runs.length === 0) {
+          container.innerHTML = '<p>No runs logged yet. Trigger the workflow in GitHub Actions.</p>';
+          return;
+        }
+        container.innerHTML = data.runs.map(run => {
+          const cls = run.matches.length ? 'has-match' : (run.errors.length ? 'has-error' : '');
+          const items = run.matches.length
+            ? `<ul>${run.matches.map(m => `<li>${m.new ? '<strong>[NEW]</strong> ' : ''}<a href="${m.url}" target="_blank">${m.title}</a></li>`).join('')}</ul>`
+            : `<p style="margin:0;color:#cbd5e1;">No matching listings found.</p>`;
+          const errs = run.errors.length
+            ? `<div class="err">Errors: ${run.errors.join(' | ')}</div>`
+            : '';
+          return `
+            <div class="run ${cls}">
+              <div class="meta">
+                <span>${run.timestamp}</span>
+                <span class="badge">${run.trigger}</span>
+              </div>
+              ${items}
+              ${errs}
+            </div>`;
+        }).join('');
+      })
+      .catch(() => {
+        document.getElementById('reports').innerHTML = '<p>reports.json not found yet. Run the GitHub Action once to generate it.</p>';
+      });
+  </script>
+</body>
+</html>
