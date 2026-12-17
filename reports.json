@@ -1,4 +1,15 @@
 {
   "seen_links": [],
-  "runs": []
+  "runs": [
+    {
+      "timestamp": "2026-12-17 15:34 UTC",
+      "trigger": "workflow_dispatch",
+      "matches": [],
+      "errors": [
+        "https://www.olx.in/bengaluru_g4058803/tablets_c1455/q-legion-y700: HTTPSConnectionPool(host='www.olx.in', port=443): Read timed out. (read timeout=20)",
+        "https://www.olx.in/bengaluru_g4058803/tablets_c1455/q-matepad-mini: HTTPSConnectionPool(host='www.olx.in', port=443): Read timed out. (read timeout=20)",
+        "https://www.olx.in/bengaluru_g4058803/tablets_c1455/q-huawei-matepad: HTTPSConnectionPool(host='www.olx.in', port=443): Read timed out. (read timeout=20)"
+      ]
+    }
+  ]
 }
