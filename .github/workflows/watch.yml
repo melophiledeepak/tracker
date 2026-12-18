@@ -16,11 +16,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - run: pip install requests beautifulsoup4
+      - run: pip install requests
       - name: Run watcher
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
+          ALERT_RSS_URL: ${{ secrets.ALERT_RSS_URL }}
         run: python tablet_watcher.py
       - name: Commit updated report
         run: |
