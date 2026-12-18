@@ -2,6 +2,14 @@
   "seen_links": [],
   "runs": [
     {
+      "timestamp": "2026-12-18 10:24 UTC",
+      "trigger": "workflow_dispatch",
+      "matches": [],
+      "errors": [
+        "RSS error: No connection adapters were found for '[https://www.google.com/alerts/feeds/05041106062123368359/13927798840335504330](https://www.google.com/alerts/feeds/05041106062123368359/13927798840335504330)'"
+      ]
+    },
+    {
       "timestamp": "2026-12-18 04:31 UTC",
       "trigger": "schedule",
       "matches": [],
