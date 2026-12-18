@@ -1,25 +1,15 @@
-import json
+ import json
 import os
+import xml.etree.ElementTree as ET
 from datetime import datetime, timezone
 import requests
-from bs4 import BeautifulSoup
 
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN", "")
 CHAT_ID = os.environ.get("CHAT_ID", "")
+ALERT_RSS_URL = os.environ.get("ALERT_RSS_URL", "")
 
-KEYWORDS = ["legion y700", "y700 wuji", "matepad mini"]
-URLS = [
-    "https://www.olx.in/bengaluru_g4058803/tablets_c1455/q-legion-y700",
-    "https://www.olx.in/bengaluru_g4058803/tablets_c1455/q-matepad-mini",
-    "https://www.olx.in/bengaluru_g4058803/tablets_c1455/q-huawei-matepad",
-]
-HEADERS = {
-    "User-Agent": (
-        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
-        "AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36"
-    )
-}
 REPORT_FILE = "reports.json"
+NS = {"atom": "http://www.w3.org/2005/Atom"}
 
 
 def send_telegram(message: str):
@@ -48,28 +38,29 @@ def main():
     found_this_run = []
     errors = []
 
-    for url in URLS:
+    if not ALERT_RSS_URL:
+        errors.append("ALERT_RSS_URL secret is not set in GitHub repo settings.")
+    else:
         try:
-            r = requests.get(url, headers=HEADERS, timeout=20)
+            r = requests.get(ALERT_RSS_URL, timeout=20)
             if r.status_code != 200:
-                errors.append(f"HTTP {r.status_code} on {url}")
-                continue
-
-            soup = BeautifulSoup(r.text, "html.parser")
-            for a in soup.find_all("a", href=True):
-                href = a["href"]
-                if "/item/" not in href:
-                    continue
-                full_url = f"https://www.olx.in{href}" if href.startswith("/") else href
-                title = " ".join(a.get_text(" ", strip=True).split())
-                if any(k in title.lower() for k in KEYWORDS):
-                    is_new = full_url not in seen
-                    found_this_run.append({"title": title, "url": full_url, "new": is_new})
+                errors.append(f"HTTP {r.status_code} fetching Google Alerts RSS")
+            else:
+                root = ET.fromstring(r.content)
+                for entry in root.findall("atom:entry", NS):
+                    title_el = entry.find("atom:title", NS)
+                    link_el = entry.find("atom:link", NS)
+                    title = title_el.text.strip() if title_el is not None and title_el.text else "Listing"
+                    href = link_el.attrib.get("href", "") if link_el is not None else ""
+                    if not href:
+                        continue
+                    is_new = href not in seen
+                    found_this_run.append({"title": title, "url": href, "new": is_new})
                     if is_new:
-                        seen.add(full_url)
-                        send_telegram(f"🚨 New Bengaluru Listing!\n{title}\n{full_url}")
+                        seen.add(href)
+                        send_telegram(f"🚨 New Bengaluru Listing!\n{title}\n{href}")
         except Exception as e:
-            errors.append(f"{url}: {e}")
+            errors.append(f"RSS error: {e}")
 
     data["seen_links"] = list(seen)
     data["runs"].insert(
