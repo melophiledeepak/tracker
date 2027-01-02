@@ -2,6 +2,12 @@
   "seen_links": [],
   "runs": [
     {
+      "timestamp": "2027-01-02 14:56 UTC",
+      "trigger": "schedule",
+      "matches": [],
+      "errors": []
+    },
+    {
       "timestamp": "2027-01-02 07:33 UTC",
       "trigger": "schedule",
       "matches": [],
